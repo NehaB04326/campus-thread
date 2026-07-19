@@ -1,6 +1,4 @@
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check } from "lucide-react";
 import { ReactNode } from "react";
 
@@ -42,11 +40,6 @@ export function RoleCard({
           ))}
         </div>
       </CardContent>
-      <CardFooter>
-        <Button variant="outline" className="w-full font-semibold border-primary/20 hover:bg-primary hover:text-white transition-all">
-          {ctaText}
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

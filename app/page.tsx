@@ -4,7 +4,7 @@ import { HeroSection } from "@/components/landing/HeroSection";
 import { RoleCardsSection } from "@/components/landing/RoleCardsSection";
 import { StatsSection } from "@/components/landing/StatsSection";
 import { HowItWorks } from "@/components/landing/HowItWorks";
-import Link from "next/link";
+
 
 export default function Page() {
   return (
@@ -34,13 +34,10 @@ export default function Page() {
                 <p className="text-lg md:text-xl text-primary-foreground/80 max-w-2xl mx-auto">
                     Join thousands of students and alumni today and start building your institution's digital legacy.
                 </p>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <Link href="/auth" className="h-14 px-10 rounded-full bg-white text-primary font-black text-lg shadow-2xl hover:bg-white/90 transform hover:scale-105 transition-all flex items-center justify-center">
-                        Get Started Now
-                    </Link>
-                    <button className="h-14 px-10 rounded-full bg-transparent border-2 border-white/40 text-white font-black text-lg hover:bg-white/10 transition-all">
-                        Contact Sales
-                    </button>
+                <div className="pt-4">
+                    <p className="text-lg md:text-xl text-primary-foreground/90 font-bold uppercase tracking-widest bg-white/10 py-3 px-8 rounded-2xl inline-block">
+                        Registered users can log in from the top navigation bar.
+                    </p>
                 </div>
             </div>
         </section>

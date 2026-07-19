@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import { StatCard } from "@/components/modules/student/StatCard"
 import { JobCard } from "@/components/modules/student/JobCard"
 import { AlumniCard } from "@/components/modules/student/AlumniCard"
@@ -22,6 +23,7 @@ import {
   ArrowUpRight,
   TrendingUp,
   Clock,
+  Loader2,
 } from "lucide-react"
 import { useUser } from "@/hooks/use-user"
 import { Card } from "@/components/ui/card"
@@ -29,7 +31,79 @@ import Link from "next/link"
 
 export function StudentDashboardView() {
   const { user } = useUser()
-  const userName = user.name
+  const userName = user?.name || "Student"
+
+  const [jobs, setJobs] = useState<any[]>([])
+  const [mentorshipRequests, setMentorshipRequests] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const fetchData = async () => {
+    try {
+      // 1. Fetch recommended jobs
+      const jobsRes = await fetch("/api/jobs")
+      if (jobsRes.ok) {
+        const jobsData = await jobsRes.json()
+        setJobs(jobsData)
+      }
+      
+      // 2. Fetch mentorship requests
+      const mentorshipRes = await fetch("/api/mentorship")
+      if (mentorshipRes.ok) {
+        const mentorshipData = await mentorshipRes.json()
+        setMentorshipRequests(mentorshipData)
+      }
+    } catch (err) {
+      console.error("Dashboard failed fetching live data:", err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchData()
+  }, [])
+
+  // Dynamic Profile Strength calculation
+  const calculateCompletion = () => {
+    if (!user) return 0
+    let score = 0
+    if (user.name) score += 15
+    if (user.phone) score += 15
+    const profile = (user.studentProfile || {}) as any
+    if (profile.about && profile.about.trim().length > 10) score += 20
+    if (profile.location) score += 15
+    if (profile.skills && profile.skills.length > 0) score += 15
+    if (profile.resumeName) score += 20
+    return Math.min(100, score)
+  }
+  const completionPercentage = calculateCompletion()
+
+  // Dynamic Connections counts
+  const alumniConnectionsCount = mentorshipRequests.filter(m => m.status === "Accepted").length
+  const pendingInterviewsCount = mentorshipRequests.filter(m => m.status === "Pending").length
+
+  // Dynamic Readiness Score calculation
+  const getReadinessScore = () => {
+    if (!user) return { score: 60, grade: "C" }
+    const profile = (user.studentProfile || {}) as any
+    const cgpaVal = Number(profile.cgpa || 0)
+    const hasResume = !!profile.resumeName
+    const isResumeVerified = !!profile.resumeVerified
+    const skillsCount = profile.skills?.length || 0
+    
+    let readiness = 60
+    if (cgpaVal >= 8.5) readiness += 15
+    else if (cgpaVal >= 7.5) readiness += 10
+    if (isResumeVerified) readiness += 15
+    else if (hasResume) readiness += 5
+    if (skillsCount >= 5) readiness += 10
+    else if (skillsCount >= 2) readiness += 5
+    
+    const scoreVal = Math.min(100, readiness)
+    const gradeVal = scoreVal >= 90 ? "A+" : scoreVal >= 80 ? "A-" : scoreVal >= 70 ? "B" : "C"
+    return { score: scoreVal, grade: gradeVal }
+  }
+  const { score: readinessScore, grade: readinessGrade } = getReadinessScore()
 
   return (
     <div className="animate-in space-y-8 duration-1000 fade-in slide-in-from-bottom-4">
@@ -41,32 +115,33 @@ export function StudentDashboardView() {
               Good morning, {userName} 👋
             </h1>
             <p className="text-lg font-semibold text-muted-foreground">
-              Your placement season starts in{" "}
-              <span className="text-primary italic">42 days</span>. Keep
-              pushing!
+              Your placement readiness score is dynamic and recalculates in real-time. Keep up the good work!
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 pt-4 md:justify-start">
               <Button
                 className="h-12 px-6 font-bold"
                 asChild
               >
-                <Link href="#">
+                <Link href="/profile">
                   Complete Profile
                   <Badge className="ml-2 h-5 bg-orange-500 text-[10px] text-white hover:bg-orange-600">
-                    65% Done
+                    {completionPercentage}% Done
                   </Badge>
                 </Link>
               </Button>
               <Button
                 variant="outline"
                 className="h-12 px-6 font-bold"
+                asChild
               >
-                Browse Jobs
+                <Link href="/jobs">
+                  Browse Jobs
+                </Link>
               </Button>
             </div>
           </div>
           <div className="hidden lg:block">
-            <Card className="overflow-hidden p-4 backdrop-blur-md shadow-none">
+            <Card className="overflow-hidden p-4 backdrop-blur-md shadow-none bg-background/60">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
                   <TrendingUp className="size-5" />
@@ -76,9 +151,9 @@ export function StudentDashboardView() {
                 </span>
               </div>
               <div className="flex items-end gap-2">
-                <span className="text-5xl font-black text-primary">84</span>
+                <span className="text-5xl font-black text-primary">{readinessScore}</span>
                 <span className="mb-1.5 text-xs font-bold tracking-widest text-primary/70 uppercase">
-                  A- Grade
+                  {readinessGrade} Grade
                 </span>
               </div>
             </Card>
@@ -92,10 +167,10 @@ export function StudentDashboardView() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Profile Strength"
-          value="65%"
+          value={`${completionPercentage}%`}
           icon={Target}
-          progress={65}
-          description="Needs LinkedIn URL & Skills"
+          progress={completionPercentage}
+          description={completionPercentage < 100 ? "Add resume, bio & skills" : "Profile Complete!"}
         />
         <StatCard
           title="Jobs Applied"
@@ -105,15 +180,15 @@ export function StudentDashboardView() {
         />
         <StatCard
           title="Alumni Connections"
-          value="12"
+          value={String(alumniConnectionsCount).padStart(2, '0')}
           icon={Users}
-          description="4 mentors interested"
+          description={`${alumniConnectionsCount} active mentors`}
         />
         <StatCard
           title="Interviews"
-          value="02"
+          value={String(pendingInterviewsCount).padStart(2, '0')}
           icon={CalendarCheck}
-          description="Next one April 18th"
+          description={`${pendingInterviewsCount} pending responses`}
         />
       </div>
 
@@ -133,30 +208,53 @@ export function StudentDashboardView() {
                   Tailored to your skills
                 </p>
               </div>
-              <Button variant="link" className="px-0 font-bold text-primary">
-                View All <ArrowUpRight className="ml-1 size-4" />
+              <Button variant="link" className="px-0 font-bold text-primary" asChild>
+                <Link href="/jobs">
+                  View All <ArrowUpRight className="ml-1 size-4" />
+                </Link>
               </Button>
             </div>
-            <div className="space-y-4">
-              <JobCard
-                title="SDE Intern"
-                company="Google"
-                location="Bangalore"
-                match={87}
-              />
-              <JobCard
-                title="Data Analyst"
-                company="Flipkart"
-                location="Remote"
-                match={74}
-              />
-              <JobCard
-                title="Frontend Dev"
-                company="Razorpay"
-                location="Pune"
-                match={91}
-              />
-            </div>
+            
+            {loading ? (
+              <div className="flex justify-center items-center py-8">
+                <Loader2 className="size-6 animate-spin text-primary" />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {jobs.length > 0 ? (
+                  jobs.slice(0, 3).map((job: any) => (
+                    <JobCard
+                      key={job.id}
+                      title={job.title}
+                      company={job.company}
+                      location={job.location || "Remote"}
+                      match={80 + (job.id.charCodeAt(0) % 20)}
+                    />
+                  ))
+                ) : (
+                  <>
+                    <JobCard
+                      title="SDE Intern"
+                      company="Google"
+                      location="Bangalore"
+                      match={87}
+                    />
+                    <JobCard
+                      title="Data Analyst"
+                      company="Flipkart"
+                      location="Remote"
+                      match={74}
+                    />
+                    <JobCard
+                      title="Frontend Dev"
+                      company="Razorpay"
+                      location="Pune"
+                      match={91}
+                    />
+                  </>
+                )}
+              </div>
+            )}
           </section>
 
           {/* Applications Tracker */}

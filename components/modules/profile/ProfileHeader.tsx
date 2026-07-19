@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
+import { Input } from "@/components/ui/input"
 import { MapPin, Globe, Camera, Edit3, Link } from "lucide-react"
 import { LinkedInImport } from "./LinkedInImport"
 
@@ -12,9 +13,21 @@ interface ProfileHeaderProps {
   data: any
   role: string
   isEditMode: boolean
+  onNameChange?: (val: string) => void
+  onLocationChange?: (val: string) => void
+  onDesignationChange?: (val: string) => void
+  onCompanyChange?: (val: string) => void
 }
 
-export function ProfileHeader({ data, role, isEditMode }: ProfileHeaderProps) {
+export function ProfileHeader({ 
+  data, 
+  role, 
+  isEditMode,
+  onNameChange,
+  onLocationChange,
+  onDesignationChange,
+  onCompanyChange
+}: ProfileHeaderProps) {
   const getRoleColor = (role: string) => {
     switch (role.toLowerCase()) {
       case "student": return "bg-blue-500 hover:bg-blue-600"
@@ -34,29 +47,68 @@ export function ProfileHeader({ data, role, isEditMode }: ProfileHeaderProps) {
               <Avatar className="w-32 h-32 rounded-full transition-all duration-500">
                 <AvatarImage src={data.avatar} />
                 <AvatarFallback className="text-2xl font-black bg-primary/10 text-primary">
-                  {data.name.charAt(0)}
+                  {data.name?.charAt(0) || "U"}
                 </AvatarFallback>
               </Avatar>
               <div className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                 <Camera className="text-white size-8 scale-75 group-hover:scale-100 transition-transform" />
               </div>
             </div>
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <h2 className="text-2xl font-black italic tracking-tight">{data.name}</h2>
-                <Badge className={`${getRoleColor(role)} border-none font-black uppercase text-[10px] tracking-widest px-2.5 shadow-lg`}>
+            <div className="space-y-2 w-full">
+              <div className="flex flex-col items-center justify-center gap-2">
+                {isEditMode ? (
+                  <Input
+                    value={data.name}
+                    onChange={(e) => onNameChange && onNameChange(e.target.value)}
+                    className="text-center font-bold text-lg h-9 max-w-[220px]"
+                    placeholder="Full Name"
+                  />
+                ) : (
+                  <h2 className="text-2xl font-black italic tracking-tight">{data.name}</h2>
+                )}
+                <Badge className={`${getRoleColor(role)} border-none font-black uppercase text-[10px] tracking-widest px-2.5 shadow-lg mt-1`}>
                   {data.role}
                 </Badge>
               </div>
-              <p className="text-sm font-bold text-muted-foreground leading-none">
-                {role === "student" ? `${data.department} • ${data.year}` :
-                  role === "alumni" ? `${data.designation} @ ${data.company}` :
-                    `${data.position || data.role} @ ${data.organization || data.department}`}
-              </p>
-              <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground pt-1">
-                <MapPin className="size-3 text-primary" />
-                {data.location}
-              </div>
+
+              {isEditMode && role !== "student" ? (
+                <div className="space-y-1.5 pt-1 w-full max-w-[200px] mx-auto">
+                  <Input
+                    value={data.designation || ""}
+                    onChange={(e) => onDesignationChange && onDesignationChange(e.target.value)}
+                    className="text-center text-xs h-7"
+                    placeholder="Role/Designation"
+                  />
+                  <Input
+                    value={data.company || ""}
+                    onChange={(e) => onCompanyChange && onCompanyChange(e.target.value)}
+                    className="text-center text-xs h-7"
+                    placeholder="Company/Org Name"
+                  />
+                </div>
+              ) : (
+                <p className="text-sm font-bold text-muted-foreground leading-none pt-1">
+                  {role === "student" ? `${data.department} • ${data.branch || "N/A"}` :
+                    role === "alumni" ? `${data.designation || "Graduate"} @ ${data.company || "N/A"}` :
+                      `${data.position || data.role} @ ${data.organization || data.department || "N/A"}`}
+                </p>
+              )}
+
+              {isEditMode ? (
+                <div className="pt-1.5 w-full max-w-[200px] mx-auto">
+                  <Input
+                    value={data.location}
+                    onChange={(e) => onLocationChange && onLocationChange(e.target.value)}
+                    className="text-center text-xs h-7"
+                    placeholder="City, Country"
+                  />
+                </div>
+              ) : (
+                <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground pt-1.5">
+                  <MapPin className="size-3 text-primary" />
+                  {data.location || "Location not set"}
+                </div>
+              )}
             </div>
           </div>
 

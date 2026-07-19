@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { AppSidebar } from "@/components/app-sidebar"
 import { TopNavBar } from "@/components/shared/TopNavBar"
 import {
@@ -7,7 +9,9 @@ import {
   SidebarProvider,
 } from "@/components/ui/sidebar"
 import { useUser } from "@/hooks/use-user"
-import { Command } from "lucide-react"
+import { Loader2 } from "lucide-react"
+import { ProfileSetup } from "@/components/modules/profile/ProfileSetup"
+import { StudentProfileSetupForm } from "@/components/modules/student/StudentProfileSetupForm"
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -16,9 +20,65 @@ interface DashboardLayoutProps {
 export function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
-  const { user } = useUser();
+  const { user, isLoading, isAuthenticated, refetch } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push("/auth");
+    }
+  }, [isLoading, isAuthenticated, router]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
   const role = user.role;
-  const userName = user.name;
+  const studentProfile = user?.studentProfile;
+  const alumniProfile = user?.alumniProfile;
+  const tnpProfile = user?.tnpProfile;
+  const hodProfile = user?.hodProfile;
+  const recruiterProfile = user?.recruiterProfile;
+
+  let isProfileIncomplete = false;
+
+  if (role === "student") {
+    isProfileIncomplete = !studentProfile ||
+      !studentProfile.department ||
+      !studentProfile.batch ||
+      !studentProfile.branch ||
+      !studentProfile.location ||
+      !studentProfile.about ||
+      !user.phone ||
+      !user.rollNumber;
+  } else if (role === "alumni") {
+    isProfileIncomplete = !alumniProfile ||
+      !alumniProfile.company ||
+      !alumniProfile.designation ||
+      !alumniProfile.batch ||
+      !alumniProfile.location;
+  } else if (role === "tnp") {
+    isProfileIncomplete = !tnpProfile ||
+      !tnpProfile.organization ||
+      !tnpProfile.position ||
+      !tnpProfile.location;
+  } else if (role === "hod") {
+    isProfileIncomplete = !hodProfile ||
+      !hodProfile.department ||
+      !hodProfile.location;
+  } else if (role === "recruiter") {
+    isProfileIncomplete = !recruiterProfile ||
+      !recruiterProfile.company ||
+      !recruiterProfile.location;
+  }
 
   return (
     <SidebarProvider>
@@ -27,10 +87,19 @@ export function DashboardLayout({
         <TopNavBar />
         <main className="flex flex-1 flex-col gap-4 p-4 lg:p-8">
           <div className="flex-1">
-            {children}
+            {isProfileIncomplete ? (
+              role === "student" ? (
+                <StudentProfileSetupForm user={user} onComplete={refetch} />
+              ) : (
+                <ProfileSetup initialName={user.name} role={role} onComplete={refetch} />
+              )
+            ) : (
+              children
+            )}
           </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
   )
 }
+

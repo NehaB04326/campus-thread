@@ -1,7 +1,7 @@
 import { Geist, Geist_Mono, Nunito_Sans, Noto_Sans } from "next/font/google"
 import { Metadata } from "next"
 
-import "./globals.css"
+import "./globals.css" 
 import { ThemeProvider } from "@/components/theme-provider"
 import { QueryProvider } from "@/components/providers/query-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -50,6 +50,7 @@ export const metadata: Metadata = {
     apple: "/Logo.png",
   },
 }
+
 
 export default function RootLayout({
   children,

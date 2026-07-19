@@ -19,7 +19,6 @@ import {
     Newspaper
 } from "lucide-react"
 import { useState } from "react"
-
 export function AlumniDashboardView() {
   const { user } = useUser()
   const [showBanner, setShowBanner] = useState(true)

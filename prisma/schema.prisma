@@ -1,0 +1,175 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  password         String
+  name             String
+  role             String            // student, alumni, tnp, hod, recruiter
+  avatar           String?
+  phone            String?
+  rollNumber       String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  studentProfile   StudentProfile?
+  alumniProfile    AlumniProfile?
+  tnpProfile       TnpProfile?
+  hodProfile       HodProfile?
+  recruiterProfile RecruiterProfile?
+
+  referrals        Referral[]
+  sentMessages     Message[]         @relation("SentMessages")
+  receivedMessages Message[]         @relation("ReceivedMessages")
+  studentRequests  Mentorship[]      @relation("StudentMentorship")
+  mentorRequests   Mentorship[]      @relation("MentorMentorship")
+  mentorSlots      MentorSlot[]      @relation("MentorSlots")
+  bookedSlots      MentorSlot[]      @relation("BookedSlots")
+  notifications    Notification[]
+}
+
+model StudentProfile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department     String?
+  year           String?
+  batch          String?
+  location       String?
+  cgpa           String?
+  semester       String?
+  branch         String?
+  isEligible     Boolean  @default(true)
+  about          String?
+  skills         String[] @default([])
+  resumeName     String?
+  resumeDate     String?
+  resumeVerified Boolean  @default(false)
+  experience     Json?
+  education      Json?
+}
+
+model AlumniProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department  String?
+  batch       String?
+  company     String?
+  designation String?
+  location    String?
+  about       String?
+  isMentor    Boolean  @default(true)
+  skills      String[] @default([])
+  experience  Json?
+  education   Json?
+}
+
+model TnpProfile {
+  id           String  @id @default(uuid())
+  userId       String  @unique
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization String?
+  position     String?
+  location     String?
+  about        String?
+}
+
+model HodProfile {
+  id         String  @id @default(uuid())
+  userId     String  @unique
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department String?
+  location   String?
+  about      String?
+}
+
+model RecruiterProfile {
+  id       String  @id @default(uuid())
+  userId   String  @unique
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company  String?
+  location String?
+  about    String?
+}
+
+model Referral {
+  id          String   @id @default(uuid())
+  title       String
+  company     String
+  location    String
+  workMode    String
+  skills      String[] @default([])
+  package     String
+  type        String
+  description String?
+  postedById  String
+  postedBy    User     @relation(fields: [postedById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Mentorship {
+  id         String   @id @default(uuid())
+  studentId  String
+  student    User     @relation("StudentMentorship", fields: [studentId], references: [id], onDelete: Cascade)
+  mentorId   String
+  mentor     User     @relation("MentorMentorship", fields: [mentorId], references: [id], onDelete: Cascade)
+  type       String
+  status     String   @default("Pending") // Pending, Accepted, Declined
+  message    String?
+  createdAt  DateTime @default(now())
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  senderId   String
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  text       String
+  createdAt  DateTime @default(now())
+}
+
+model PlacementEvent {
+  id          String   @id @default(uuid())
+  studentName String
+  rollNumber  String?
+  department  String
+  company     String
+  packageLpa  Float
+  status      String   @default("Placed")
+  createdAt   DateTime @default(now())
+}
+
+model MentorSlot {
+  id         String   @id @default(uuid())
+  mentorId   String
+  mentor     User     @relation("MentorSlots", fields: [mentorId], references: [id], onDelete: Cascade)
+  dateTime   DateTime
+  duration   Int      @default(30)
+  status     String   @default("Available") // Available, Booked
+  bookedById String?
+  bookedBy   User?    @relation("BookedSlots", fields: [bookedById], references: [id], onDelete: SetNull)
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String   // connections, jobs, system, mentions
+  text       String
+  isUnread   Boolean  @default(true)
+  actionUrl  String?
+  createdAt  DateTime @default(now())
+}
+
+

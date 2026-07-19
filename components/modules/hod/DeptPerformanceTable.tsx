@@ -1,5 +1,4 @@
-"use client"
-
+import { useState, useEffect } from "react"
 import {
   Table,
   TableBody,
@@ -9,23 +8,68 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react"
+import { ArrowUp, ArrowDown, ArrowUpDown, Loader2 } from "lucide-react"
 
-const DEPT_DATA = [
-  { dept: "Computer Science", total: 420, eligible: 380, placed: 365, percent: 96, avg: "12.4", trend: "up" },
-  { dept: "Information Tech", total: 180, eligible: 165, placed: 152, percent: 92, avg: "10.2", trend: "up" },
-  { dept: "Mechanical", total: 240, eligible: 210, placed: 145, percent: 69, avg: "6.5", trend: "down" },
-  { dept: "Civil Eng.", total: 120, eligible: 95, placed: 52, percent: 54, avg: "5.8", trend: "stable" },
-  { dept: "Electronics", total: 160, eligible: 145, placed: 128, percent: 88, avg: "8.9", trend: "up" },
-  { dept: "Electrical", total: 120, eligible: 105, placed: 82, percent: 78, avg: "7.2", trend: "down" },
+const DEFAULT_DEPT_DATA = [
+  { dept: "Computer Science", total: 420, eligible: 380, placed: 365, percent: 96, avg: 12.4, trend: "up" },
+  { dept: "Information Tech", total: 180, eligible: 165, placed: 152, percent: 92, avg: 10.2, trend: "up" },
+  { dept: "Mechanical", total: 240, eligible: 210, placed: 145, percent: 69, avg: 6.5, trend: "down" },
+  { dept: "Civil Eng.", total: 120, eligible: 95, placed: 52, percent: 54, avg: 5.8, trend: "stable" },
+  { dept: "Electronics", total: 160, eligible: 145, placed: 128, percent: 88, avg: 8.9, trend: "up" },
+  { dept: "Electrical", total: 120, eligible: 105, placed: 82, percent: 78, avg: 7.2, trend: "down" },
 ]
 
-export function DeptPerformanceTable() {
+interface DeptPerformanceTableProps {
+  refreshTrigger?: number
+}
+
+export function DeptPerformanceTable({ refreshTrigger = 0 }: DeptPerformanceTableProps) {
+  const [departments, setDepartments] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const loadStats = async () => {
+    try {
+      const res = await fetch("/api/admin/stats")
+      if (res.ok) {
+        const stats = await res.json()
+        setDepartments(stats.departments || DEFAULT_DEPT_DATA)
+      } else {
+        setDepartments(DEFAULT_DEPT_DATA)
+      }
+    } catch (err) {
+      console.error(err)
+      setDepartments(DEFAULT_DEPT_DATA)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    loadStats()
+
+    const interval = setInterval(() => {
+      loadStats()
+    }, 4000)
+
+    return () => clearInterval(interval)
+  }, [])
+
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      loadStats()
+    }
+  }, [refreshTrigger])
+
+  const displayData = loading ? DEFAULT_DEPT_DATA : departments
+
   return (
-    <div className="space-y-4 rounded-3xl border-2 border-border/40 bg-card/50 p-6 shadow-sm overflow-hidden">
+    <div className="space-y-4 rounded-3xl border-2 border-border/40 bg-card/50 p-6 shadow-sm overflow-hidden relative">
       <div className="flex items-center justify-between mb-2">
           <h3 className="text-xl font-black tracking-tight">Department Performance</h3>
-          <Badge variant="outline" className="font-bold border-2 rounded-lg">2023-24 Session</Badge>
+          <div className="flex items-center gap-2">
+            {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+            <Badge variant="outline" className="font-bold border-2 rounded-lg">2023-24 Session</Badge>
+          </div>
       </div>
 
       <div className="rounded-2xl border-2 border-border/40 overflow-hidden">
@@ -46,7 +90,7 @@ export function DeptPerformanceTable() {
                   </TableRow>
               </TableHeader>
               <TableBody>
-                  {DEPT_DATA.map((d) => (
+                  {displayData.map((d) => (
                       <TableRow key={d.dept} className="hover:bg-primary/[0.02] border-border/40">
                           <TableCell className="font-bold text-sm">{d.dept}</TableCell>
                           <TableCell className="text-center text-sm font-semibold">{d.total}</TableCell>

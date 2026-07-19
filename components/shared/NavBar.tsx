@@ -39,7 +39,7 @@ export function NavBar() {
         <div className="hidden md:flex items-center gap-4">
           <ModeToggle />
           <Button asChild className="font-semibold shadow-sm">
-            <Link href="/auth">Get Started</Link>
+            <Link href="/auth">Portal Login</Link>
           </Button>
         </div>
 

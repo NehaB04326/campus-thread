@@ -1,8 +1,5 @@
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Sparkles, Users, GraduationCap } from "lucide-react";
-import Link from "next/link";
+import { Sparkles } from "lucide-react";
 
 export function HeroSection() {
   return (
@@ -23,20 +20,9 @@ export function HeroSection() {
                 AI-powered career guidance, placement tracking, and alumni networking — all in one platform tailored for your college ecosystem.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-xl shadow-primary/20 hover:shadow-primary/30 transition-all gap-2 rounded-full">
-                    <Link href="/auth">
-                        <GraduationCap className="w-5 h-5" />
-                        I&apos;m a Student
-                    </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-14 px-10 text-lg font-bold border-2 hover:bg-muted transition-all gap-2 rounded-full">
-                    <Link href="/auth">
-                        <Users className="w-5 h-5" />
-                        I&apos;m an Alumni
-                    </Link>
-                </Button>
-            </div>
+            <p className="text-base md:text-lg font-black text-primary uppercase tracking-widest pt-4">
+              Collaborative Portal for Registered Seekers, Alumni, & Admins
+            </p>
 
             <div className="flex flex-col items-center gap-4 pt-8 text-sm font-medium text-muted-foreground">
                 <div className="flex -space-x-3">

@@ -8,9 +8,10 @@ import { Mentor } from "@/lib/constants/mentorship"
 interface MentorCardProps {
   mentor: Mentor;
   onRequest: (mentor: Mentor) => void;
+  onBookSession?: (mentor: Mentor) => void;
 }
 
-export function MentorCard({ mentor, onRequest }: MentorCardProps) {
+export function MentorCard({ mentor, onRequest, onBookSession }: MentorCardProps) {
   return (
     <Card className="p-0 shadow-none border border-transparent bg-white/50 dark:bg-white/5 hover:border-primary/40 transition-all group">
       <CardContent className="p-6 space-y-4">
@@ -77,10 +78,15 @@ export function MentorCard({ mentor, onRequest }: MentorCardProps) {
             onClick={() => onRequest(mentor)}
             disabled={mentor.status !== 'Available'}
         >
-          Request Mentorship
+          General Request
         </Button>
-        <Button variant="ghost" className="flex-1 h-12 rounded-none font-bold text-xs text-muted-foreground hover:text-primary">
-          View Profile
+        <Button 
+            variant="ghost" 
+            className="flex-1 h-12 rounded-none font-bold text-xs text-primary hover:bg-primary/5"
+            onClick={() => onBookSession?.(mentor)}
+            disabled={mentor.status !== 'Available'}
+        >
+          Book Slot
         </Button>
       </CardFooter>
     </Card>

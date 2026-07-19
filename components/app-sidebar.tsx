@@ -59,18 +59,40 @@ const NAV_CONFIG = {
     { title: "Reports", url: "/reports", icon: PieChart },
     { title: "Settings", url: "/settings", icon: Settings },
   ],
+  recruiter: [
+    { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+    { title: "Job Posts", url: "/jobs", icon: Briefcase },
+    { title: "Candidates", url: "/students", icon: Users },
+    { title: "Settings", url: "/settings", icon: Settings },
+  ],
+  hod: [
+    { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+    { title: "Students", url: "/students", icon: Users },
+    { title: "Placement Tracker", url: "/tracker", icon: BarChart3 },
+    { title: "Reports", url: "/reports", icon: PieChart },
+    { title: "Settings", url: "/settings", icon: Settings },
+  ],
 };
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   role: "student" | "alumni" | "tnp" | "hod" | "recruiter" | "admin";
-  user: {
-    name: string;
-    email: string;
-    avatar: string;
-  };
+  user: any;
 }
 
 export function AppSidebar({ role, user, ...props }: AppSidebarProps) {
+  const isStudent = role === "student";
+  const studentProfile = user?.studentProfile;
+  const isProfileIncomplete = isStudent && (
+    !studentProfile ||
+    !studentProfile.department ||
+    !studentProfile.batch ||
+    !studentProfile.branch ||
+    !studentProfile.location ||
+    !studentProfile.about ||
+    !user.phone ||
+    !user.rollNumber
+  );
+
   const navItems = NAV_CONFIG[role as keyof typeof NAV_CONFIG] || NAV_CONFIG.student;
 
   return (
@@ -105,6 +127,7 @@ export function AppSidebar({ role, user, ...props }: AppSidebarProps) {
                 title: item.title,
                 url: item.url,
                 icon: <item.icon className="size-4" />,
+                disabled: isProfileIncomplete && item.title !== "Dashboard",
             }))} 
         />
       </SidebarContent>

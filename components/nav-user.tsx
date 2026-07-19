@@ -48,7 +48,7 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
-  const { setRole } = useUser()
+  const { setRole, logout } = useUser()
   const { theme, setTheme, resolvedTheme } = useTheme()
   const roleColor = ROLE_COLORS[user.role.toLowerCase()] || "bg-gray-500";
 
@@ -56,26 +56,6 @@ export function NavUser({
 
   return (
     <SidebarMenu className="gap-2">
-      {/* 1. Role Switcher Dropdown */}
-      <SidebarMenuItem>
-        <Select value={user.role} onValueChange={(value) => setRole(value as RoleId)}>
-            <SelectTrigger className="!h-11 w-full bg-white !border border-gray-200 dark:bg-background dark:border-background">
-                <UserCircle className="size-5 text-muted-foreground shrink-0" />
-                <span className="font-bold flex-1 text-left text-zinc-700 dark:text-zinc-300 group-data-[collapsible=icon]:hidden capitalize">
-                    <SelectValue />
-                </span>
-            </SelectTrigger>
-            <SelectContent className="rounded-xl" side={isMobile ? "bottom" : "right"} align="start" sideOffset={4}>
-                <SelectItem value="student" className="rounded-lg cursor-pointer font-medium py-2.5">Student</SelectItem>
-                <SelectItem value="alumni" className="rounded-lg cursor-pointer font-medium py-2.5">Alumni</SelectItem>
-                <SelectItem value="tnp" className="rounded-lg cursor-pointer font-medium py-2.5">TnP Cell</SelectItem>
-                <SelectItem value="hod" className="rounded-lg cursor-pointer font-medium py-2.5">HOD / Principal</SelectItem>
-                <SelectItem value="recruiter" className="rounded-lg cursor-pointer font-medium py-2.5">Recruiter</SelectItem>
-                <SelectItem value="admin" className="rounded-lg cursor-pointer font-medium py-2.5">Admin</SelectItem>
-            </SelectContent>
-        </Select>
-      </SidebarMenuItem>
-
       {/* 2. Theme Toggle */}
       <SidebarMenuItem>
         <SidebarMenuButton
@@ -101,6 +81,7 @@ export function NavUser({
       <SidebarMenuItem>
         <SidebarMenuButton
             size="lg"
+            onClick={logout}
             className="h-11 rounded-full border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-700 dark:hover:text-red-300 w-full group transition-colors"
         >
             <LogOut className="size-5 mr-1 group-hover:scale-105 transition-transform" />

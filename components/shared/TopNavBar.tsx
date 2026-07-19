@@ -1,6 +1,8 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
+import Link from "next/link"
 import { Search, Bell, Mail } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -35,6 +37,25 @@ const PATH_NAME_MAP: Record<string, string> = {
 
 export function TopNavBar() {
   const pathname = usePathname()
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  const fetchUnreadCount = async () => {
+    try {
+      const res = await fetch("/api/notifications/unread-count")
+      if (res.ok) {
+        const data = await res.json()
+        setUnreadCount(data.count)
+      }
+    } catch (err) {
+      // Fail silently for unauthenticated/unloaded states
+    }
+  }
+
+  useEffect(() => {
+    fetchUnreadCount()
+    const interval = setInterval(fetchUnreadCount, 5000)
+    return () => clearInterval(interval)
+  }, [])
   
   const getPageTitle = (path: string) => {
     if (path.startsWith("/jobs/")) return "Job Details"
@@ -73,16 +94,26 @@ export function TopNavBar() {
       </div> */}
 
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
-          <Mail className="size-5" />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" />
+        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground" asChild>
+          <Link href="/messages">
+            <Mail className="size-5" />
+            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" />
+          </Link>
         </Button>
-        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
-          <Bell className="size-5" />
-          <span className="absolute right-2 top-2 flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
-          </span>
+        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground" asChild>
+          <Link href="/notifications">
+            <Bell className="size-5" />
+            {unreadCount > 0 ? (
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white font-black text-[8px] size-4 rounded-full flex items-center justify-center animate-in zoom-in-50 duration-300">
+                {unreadCount}
+              </span>
+            ) : (
+              <span className="absolute right-2 top-2 flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+              </span>
+            )}
+          </Link>
         </Button>
         
         <Separator orientation="vertical" className="h-4 !self-center bg-border/80 mx-2" />

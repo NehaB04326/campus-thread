@@ -1,30 +1,62 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { FileText, Upload, CheckCircle2, Trash2, Download, Eye, FileUp, AlertCircle } from "lucide-react"
+import { useUser } from "@/hooks/use-user"
+import { ResumePreviewModal } from "./ResumePreviewModal"
 
 interface ResumeUploadProps {
   resume: any
   isEditMode: boolean
+  onUploadSuccess?: () => void
 }
 
-export function ResumeUpload({ resume: initialResume, isEditMode }: ResumeUploadProps) {
+export function ResumeUpload({ resume: initialResume, isEditMode, onUploadSuccess }: ResumeUploadProps) {
+  const { user } = useUser()
   const [resume, setResume] = useState(initialResume)
   const [isUploading, setIsUploading] = useState(false)
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
 
-  const handleUpload = () => {
+  // Sync state with incoming props
+  useEffect(() => {
+    setResume(initialResume)
+  }, [initialResume])
+
+  const triggerFileInput = () => {
+    document.getElementById("resume-file-input")?.click()
+  }
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
     setIsUploading(true)
-    setTimeout(() => {
-      setIsUploading(false)
-      setResume({
-        name: "Updated_Resume_2025.pdf",
-        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        isVerified: false
+    try {
+      const formData = new FormData()
+      formData.append("file", file)
+
+      const res = await fetch("/api/profile/resume", {
+        method: "POST",
+        body: formData,
       })
-    }, 1500)
+      if (res.ok) {
+        setResume({
+          name: file.name,
+          date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          isVerified: false
+        })
+        if (onUploadSuccess) {
+          onUploadSuccess()
+        }
+      }
+    } catch (err) {
+      console.error("Failed uploading resume:", err)
+    } finally {
+      setIsUploading(false)
+    }
   }
 
   return (
@@ -45,7 +77,14 @@ export function ResumeUpload({ resume: initialResume, isEditMode }: ResumeUpload
                 <h4 className="text-lg font-black leading-none">Drop your resume here</h4>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest pt-1">PDF, DOCX up to 10MB</p>
               </div>
-              <Button onClick={handleUpload} disabled={isUploading} className="h-12 px-8 font-bold">
+              <input 
+                type="file" 
+                id="resume-file-input" 
+                style={{ display: "none" }} 
+                accept=".pdf,.docx" 
+                onChange={handleFileChange} 
+              />
+              <Button onClick={triggerFileInput} disabled={isUploading} className="h-12 px-8 font-bold">
                 {isUploading ? "Uploading..." : "Choose File"}
               </Button>
             </div>
@@ -80,11 +119,18 @@ export function ResumeUpload({ resume: initialResume, isEditMode }: ResumeUpload
               </div>
 
               <div className="flex gap-2 pt-2">
-                <Button variant="outline" size="icon" className="h-10 w-10">
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="h-10 w-10 text-muted-foreground hover:text-primary transition-colors"
+                  onClick={() => window.open(`/resumes/${resume.name}`, "_blank")}
+                >
                   <Eye className="size-4" />
                 </Button>
-                <Button variant="outline" size="icon" className="h-10 w-10">
-                  <Download className="size-4" />
+                <Button variant="outline" size="icon" className="h-10 w-10" asChild>
+                  <a href={`/resumes/${resume.name}`} download={resume.name} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center">
+                    <Download className="size-4" />
+                  </a>
                 </Button>
                 <Button variant="destructive" size="icon" className="h-10 w-10">
                   <Trash2 className="size-4" />
@@ -98,6 +144,13 @@ export function ResumeUpload({ resume: initialResume, isEditMode }: ResumeUpload
           )}
         </div>
       </div>
+
+      <ResumePreviewModal 
+        student={user} 
+        isOpen={isPreviewOpen} 
+        onClose={() => setIsPreviewOpen(false)} 
+      />
     </div>
   )
 }
+
