@@ -1,5 +1,6 @@
 "use client"
 
+import { Clock, UserPlus, FileText, CheckCircle2 } from "lucide-react"
 
 interface FeedItem {
   id: string
