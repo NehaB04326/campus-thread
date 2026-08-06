@@ -3,13 +3,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { jwtVerify } from "jose";
 
-const getJwtSecret = () => {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured in environment variables.");
-  }
-  return new TextEncoder().encode(secret);
-};
+
 
 // GET: Fetch recent placement events
 export async function GET() {
